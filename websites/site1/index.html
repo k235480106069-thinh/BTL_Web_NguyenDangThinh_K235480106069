@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Website 1 | Hồ sơ Sinh viên - Nguyễn Đăng Thịnh</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="badge">WEBSITE 01 • MULTI-DOMAIN HOSTING</div>
+      <h1>Nguyễn Đăng Thịnh</h1>
+      <p class="subtitle">Hệ thống Hạ tầng Microservices Docker &amp; Đa tên miền với Nginx + Cloudflare Tunnel</p>
+
+      <div class="student-grid">
+        <div class="info-pill">
+          <span class="label">Họ và tên</span>
+          <strong>Nguyễn Đăng Thịnh</strong>
+        </div>
+        <div class="info-pill">
+          <span class="label">Mã sinh viên</span>
+          <strong>K235480106069</strong>
+        </div>
+        <div class="info-pill">
+          <span class="label">Lớp</span>
+          <strong>K59KMT</strong>
+        </div>
+        <div class="info-pill">
+          <span class="label">Học phần</span>
+          <strong>Lập trình Web</strong>
+        </div>
+      </div>
+
+      <div class="host-bar">
+        <span>Tên miền đang truy cập:</span>
+        <code id="current-host">...</code>
+      </div>
+    </header>
+
+    <section class="section">
+      <h2>Kiến trúc Hạ tầng Triển khai (Bài tập 1)</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>Nginx (Reverse Proxy)</h3>
+          <p>Đóng vai trò Web Server &amp; Virtual Host, phục vụ độc lập 02 website theo từng tên miền phụ và định tuyến <code>/api/</code> tới Node-RED.</p>
+        </article>
+        <article class="card">
+          <h3>Node-RED (Backend API)</h3>
+          <p>Xây dựng RESTful API bằng các node <code>http in</code>, <code>function</code>, <code>http response</code> với thuật toán lọc, xếp hạng và thống kê quỹ lớp.</p>
+        </article>
+        <article class="card">
+          <h3>MariaDB &amp; phpMyAdmin</h3>
+          <p>Hệ quản trị cơ sở dữ liệu quan hệ lưu trữ dữ liệu sinh viên cùng giao diện quản trị web trực quan qua cổng 8080.</p>
+        </article>
+        <article class="card">
+          <h3>Cloudflare Tunnel</h3>
+          <p>Định tuyến an toàn toàn bộ dịch vụ ra Internet bằng tên miền thật có chứng chỉ HTTPS mà không cần mở port NAT trên router.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section cta-box">
+      <div>
+        <h2>Khám phá Website 02 (Tích hợp API Node-RED)</h2>
+        <p>Xem ứng dụng Quản lý Quỹ lớp &amp; Thống kê Sinh viên gọi RESTful API thời gian thực qua Nginx Reverse Proxy.</p>
+      </div>
+      <a class="btn" href="https://site2.thinhk59.dpdns.org" target="_blank" rel="noopener">Mở Website 02 →</a>
+    </section>
+
+    <footer class="footer">
+      <p>Bài tập lớn học phần <strong>Lập trình Web</strong> — Thực hiện bởi <strong>Nguyễn Đăng Thịnh (K235480106069)</strong></p>
+    </footer>
+  </div>
+
+  <script>
+    document.getElementById("current-host").textContent = window.location.origin;
+  </script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+[
+    {
+        "id": "tab_btl_thinh",
+        "type": "tab",
+        "label": "API Quỹ Lớp - Nguyễn Đăng Thịnh",
+        "disabled": false,
+        "info": "RESTful API Bài tập lớn Lập trình Web - Sinh viên: Nguyễn Đăng Thịnh (K235480106069)"
+    },
+    {
+        "id": "node_http_in_get",
+        "type": "http in",
+        "z": "tab_btl_thinh",
+        "name": "GET /api/quylop",
+        "url": "/api/quylop",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 160,
+        "y": 120,
+        "wires": [
+            [
+                "node_fn_get"
+            ]
+        ]
+    },
+    {
+        "id": "node_fn_get",
+        "type": "function",
+        "z": "tab_btl_thinh",
+        "name": "Thuật toán lọc, xếp hạng & thống kê quỹ lớp",
+        "func": "const defaultData = [\n    { name: \"Nguyễn Đăng Thịnh\", msv: \"K235480106069\", money: 500000, note: \"Đóng đủ học kỳ 1 & 2\" },\n    { name: \"Vũ Ngọc Lan\", msv: \"K235480106055\", money: 450000, note: \"Đóng đủ học kỳ 1 & 2\" },\n    { name: \"Trần Minh Quân\", msv: \"K235480106012\", money: 420000, note: \"Quỹ lớp + ngoại khóa\" },\n    { name: \"Lê Thị Hương\", msv: \"K235480106025\", money: 350000, note: \"Đóng đủ học kỳ 1\" },\n    { name: \"Phạm Đức Anh\", msv: \"K235480106038\", money: 280000, note: \"Đóng đợt 1\" },\n    { name: \"Hoàng Gia Bảo\", msv: \"K235480106041\", money: 200000, note: \"Đóng đợt 1\" }\n];\n\nlet rawList = flow.get(\"dssv\");\nif (!Array.isArray(rawList) || rawList.length === 0) {\n    rawList = JSON.parse(JSON.stringify(defaultData));\n    flow.set(\"dssv\", rawList);\n}\n\n// Đọc tham số truy vấn (query params)\nconst query = (msg.req && msg.req.query) ? msg.req.query : {};\nconst keyword = (query.search || \"\").trim().toLowerCase();\nconst minMoney = Number(query.min_money) || 0;\nconst sortOrder = (query.sort || \"desc\").toLowerCase();\n\n// Bước 1: Lọc theo từ khóa và mức tiền tối thiểu\nlet filtered = rawList.filter(sv => {\n    const matchText = !keyword ||\n        sv.name.toLowerCase().includes(keyword) ||\n        sv.msv.toLowerCase().includes(keyword);\n    const matchMoney = Number(sv.money) >= minMoney;\n    return matchText && matchMoney;\n});\n\n// Bước 2: Sắp xếp theo số tiền đóng góp\nfiltered.sort((a, b) => {\n    return sortOrder === \"asc\" ? (a.money - b.money) : (b.money - a.money);\n});\n\n// Bước 3: Tính tổng, trung bình, tỷ trọng (%) và phân loại hạng\nconst totalMoney = filtered.reduce((sum, sv) => sum + Number(sv.money), 0);\nconst avgMoney = filtered.length > 0 ? Math.round(totalMoney / filtered.length) : 0;\n\nconst classifyRank = (money) => {\n    if (money >= 450000) return \"Kim cương\";\n    if (money >= 350000) return \"Vàng\";\n    if (money >= 250000) return \"Bạc\";\n    return \"Cơ bản\";\n};\n\nconst processedList = filtered.map((sv, index) => ({\n    stt: index + 1,\n    name: sv.name,\n    msv: sv.msv,\n    money: Number(sv.money),\n    note: sv.note || \"\",\n    rank: classifyRank(Number(sv.money)),\n    percent: totalMoney > 0 ? Number(((Number(sv.money) / totalMoney) * 100).toFixed(2)) : 0\n}));\n\nlet maxContributor = \"Chưa có dữ liệu\";\nif (processedList.length > 0) {\n    const top = processedList.reduce((best, cur) => cur.money > best.money ? cur : best, processedList[0]);\n    maxContributor = `${top.name} (${top.money.toLocaleString(\"vi-VN\")} đ)`;\n}\n\nmsg.statusCode = 200;\nmsg.headers = { \"Content-Type\": \"application/json; charset=utf-8\" };\nmsg.payload = {\n    ok: 1,\n    msg: \"thành công\",\n    author: {\n        name: \"Nguyễn Đăng Thịnh\",\n        msv: \"K235480106069\",\n        class: \"K59KMT\",\n        course: \"Lập trình Web\"\n    },\n    summary: {\n        total_students: processedList.length,\n        total_money: totalMoney,\n        avg_money: avgMoney,\n        max_contributor: maxContributor,\n        updated_at: new Date().toLocaleString(\"vi-VN\", { timeZone: \"Asia/Ho_Chi_Minh\" })\n    },\n    dssv: processedList\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 450,
+        "y": 120,
+        "wires": [
+            [
+                "node_http_res_get"
+            ]
+        ]
+    },
+    {
+        "id": "node_http_res_get",
+        "type": "http response",
+        "z": "tab_btl_thinh",
+        "name": "Trả về JSON",
+        "statusCode": "",
+        "headers": {},
+        "x": 740,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "node_http_in_post",
+        "type": "http in",
+        "z": "tab_btl_thinh",
+        "name": "POST /api/quylop/add",
+        "url": "/api/quylop/add",
+        "method": "post",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 170,
+        "y": 220,
+        "wires": [
+            [
+                "node_fn_post"
+            ]
+        ]
+    },
+    {
+        "id": "node_fn_post",
+        "type": "function",
+        "z": "tab_btl_thinh",
+        "name": "Kiểm tra & cập nhật đóng góp mới",
+        "func": "const body = msg.payload || {};\nconst name = String(body.name || \"\").trim();\nconst msv = String(body.msv || \"\").trim().toUpperCase();\nconst money = Number(body.money);\nconst note = String(body.note || \"Đóng bổ sung qua Web\").trim();\n\nmsg.headers = { \"Content-Type\": \"application/json; charset=utf-8\" };\n\nif (!name || !msv || isNaN(money) || money <= 0) {\n    msg.statusCode = 400;\n    msg.payload = {\n        ok: 0,\n        msg: \"Dữ liệu không hợp lệ. Vui lòng nhập đầy đủ Họ tên, MSV và số tiền > 0.\"\n    };\n    return msg;\n}\n\nlet rawList = flow.get(\"dssv\");\nif (!Array.isArray(rawList)) {\n    rawList = [];\n}\n\nconst existingIndex = rawList.findIndex(sv => sv.msv.toUpperCase() === msv);\nif (existingIndex >= 0) {\n    rawList[existingIndex].money = Number(rawList[existingIndex].money) + money;\n    rawList[existingIndex].name = name;\n    rawList[existingIndex].note = note;\n} else {\n    rawList.push({ name, msv, money, note });\n}\n\nflow.set(\"dssv\", rawList);\n\nmsg.statusCode = 200;\nmsg.payload = {\n    ok: 1,\n    msg: existingIndex >= 0\n        ? `Đã cộng thêm ${money.toLocaleString(\"vi-VN\")} đ cho sinh viên ${name}`\n        : `Đã thêm mới sinh viên ${name} vào danh sách quỹ lớp`,\n    total_records: rawList.length\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 450,
+        "y": 220,
+        "wires": [
+            [
+                "node_http_res_post"
+            ]
+        ]
+    },
+    {
+        "id": "node_http_res_post",
+        "type": "http response",
+        "z": "tab_btl_thinh",
+        "name": "Trả về kết quả POST",
+        "statusCode": "",
+        "headers": {},
+        "x": 750,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "node_http_in_reset",
+        "type": "http in",
+        "z": "tab_btl_thinh",
+        "name": "POST /api/quylop/reset",
+        "url": "/api/quylop/reset",
+        "method": "post",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 180,
+        "y": 320,
+        "wires": [
+            [
+                "node_fn_reset"
+            ]
+        ]
+    },
+    {
+        "id": "node_fn_reset",
+        "type": "function",
+        "z": "tab_btl_thinh",
+        "name": "Khôi phục dữ liệu mặc định",
+        "func": "flow.set(\"dssv\", null);\nmsg.statusCode = 200;\nmsg.headers = { \"Content-Type\": \"application/json; charset=utf-8\" };\nmsg.payload = {\n    ok: 1,\n    msg: \"Đã khôi phục dữ liệu mẫu ban đầu\"\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 450,
+        "y": 320,
+        "wires": [
+            [
+                "node_http_res_reset"
+            ]
+        ]
+    },
+    {
+        "id": "node_http_res_reset",
+        "type": "http response",
+        "z": "tab_btl_thinh",
+        "name": "Trả về kết quả Reset",
+        "statusCode": "",
+        "headers": {},
+        "x": 750,
+        "y": 320,
+        "wires": []
+    }
+]

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Website 2 | Quản lý Quỹ lớp &amp; API Node-RED - Nguyễn Đăng Thịnh</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <div class="badge">WEBSITE 02 • NODE-RED RESTFUL API + NGINX REVERSE PROXY</div>
+        <h1>Quản lý Quỹ lớp &amp; Thống kê Đóng góp</h1>
+        <p class="subtitle">Ứng dụng Frontend sử dụng <code>fetch()</code> gọi RESTful API từ Node-RED qua Nginx Reverse Proxy</p>
+      </div>
+      <div class="student-card">
+        <div><strong>Họ và tên:</strong> Nguyễn Đăng Thịnh</div>
+        <div><strong>Mã sinh viên:</strong> K235480106069</div>
+        <div><strong>Lớp:</strong> K59KMT</div>
+        <div><strong>Học phần:</strong> Lập trình Web</div>
+        <div class="endpoint-tag">API: <code id="api-url-display">/api/quylop</code></div>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span>Tổng sinh viên</span>
+        <strong id="kpi-count">0</strong>
+      </div>
+      <div class="kpi-card">
+        <span>Tổng quỹ lớp</span>
+        <strong id="kpi-total">0 đ</strong>
+      </div>
+      <div class="kpi-card">
+        <span>Trung bình / SV</span>
+        <strong id="kpi-avg">0 đ</strong>
+      </div>
+      <div class="kpi-card">
+        <span>Đóng góp cao nhất</span>
+        <strong id="kpi-top" class="kpi-small">—</strong>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Bộ lọc &amp; Truy vấn API (<code>GET /api/quylop</code>)</h2>
+        <span id="status-pill" class="status-pill">Đang tải dữ liệu...</span>
+      </div>
+
+      <div class="controls">
+        <input type="text" id="search-input" placeholder="Tìm theo họ tên hoặc mã sinh viên..." />
+        <input type="number" id="min-money-input" placeholder="Mức tiền tối thiểu (VNĐ)" min="0" step="50000" />
+        <select id="sort-select">
+          <option value="desc">Sắp xếp: Cao → Thấp</option>
+          <option value="asc">Sắp xếp: Thấp → Cao</option>
+        </select>
+        <button id="btn-fetch" class="btn btn-primary">Gọi API</button>
+        <button id="btn-reset" class="btn btn-secondary">Khôi phục mẫu</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>STT</th>
+              <th>Họ và tên</th>
+              <th>Mã sinh viên</th>
+              <th>Số tiền đóng</th>
+              <th>Tỷ trọng quỹ</th>
+              <th>Xếp hạng</th>
+              <th>Ghi chú</th>
+            </tr>
+          </thead>
+          <tbody id="student-tbody">
+            <tr>
+              <td colspan="7" class="empty">Đang kết nối tới Node-RED API...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="two-col">
+      <section class="panel">
+        <h2>Thêm / Cập nhật Đóng góp (<code>POST /api/quylop/add</code>)</h2>
+        <form id="add-form" class="form-grid">
+          <label>
+            Họ và tên sinh viên
+            <input type="text" id="input-name" placeholder="Ví dụ: Nguyễn Văn An" required />
+          </label>
+          <label>
+            Mã sinh viên
+            <input type="text" id="input-msv" placeholder="Ví dụ: K235480106099" required />
+          </label>
+          <label>
+            Số tiền đóng góp (VNĐ)
+            <input type="number" id="input-money" placeholder="Ví dụ: 300000" min="1000" step="10000" required />
+          </label>
+          <label>
+            Ghi chú
+            <input type="text" id="input-note" placeholder="Ví dụ: Đóng quỹ đợt 2" />
+          </label>
+          <button type="submit" class="btn btn-primary full-width">Gửi dữ liệu lên Node-RED API</button>
+        </form>
+        <p id="form-message" class="form-message"></p>
+      </section>
+
+      <section class="panel">
+        <h2>Dữ liệu JSON phản hồi trực tiếp từ API</h2>
+        <pre id="json-preview" class="json-box">{}</pre>
+      </section>
+    </div>
+
+    <footer class="footer">
+      <p>Bài tập lớn học phần <strong>Lập trình Web</strong> — Sinh viên: <strong>Nguyễn Đăng Thịnh (K235480106069)</strong></p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

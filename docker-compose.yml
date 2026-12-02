@@ -1,0 +1,86 @@
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: btl_thinh_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "8081:8081"
+      - "8082:8082"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./websites/site1:/usr/share/nginx/html/site1:ro
+      - ./websites/site2:/usr/share/nginx/html/site2:ro
+    depends_on:
+      - nodered
+    networks:
+      - btl_network
+
+  nodered:
+    image: nodered/node-red:latest
+    container_name: btl_thinh_nodered
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+    ports:
+      - "1880:1880"
+    volumes:
+      - nodered_data:/data
+      - ./nodered/flows.json:/data/flows.json
+    networks:
+      - btl_network
+
+  mariadb:
+    image: mariadb:11.4
+    container_name: btl_thinh_mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-RootPass@2026}
+      MARIADB_DATABASE: ${MARIADB_DATABASE:-btl_web_thinh}
+      MARIADB_USER: ${MARIADB_USER:-thinhnd}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:-ThinhPass@2026}
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ./mariadb/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - btl_network
+
+  phpmyadmin:
+    image: phpmyadmin:5.2
+    container_name: btl_thinh_phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mariadb
+      PMA_PORT: 3306
+      PMA_ARBITRARY: 0
+      UPLOAD_LIMIT: 64M
+    ports:
+      - "8080:80"
+    depends_on:
+      - mariadb
+    networks:
+      - btl_network
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: btl_thinh_cloudflared
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - nginx
+    networks:
+      - btl_network
+
+volumes:
+  mariadb_data:
+  nodered_data:
+
+networks:
+  btl_network:
+    driver: bridge
