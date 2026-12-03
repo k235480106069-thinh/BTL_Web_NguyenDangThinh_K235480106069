@@ -4,7 +4,7 @@ services:
     container_name: btl_thinh_nginx
     restart: unless-stopped
     ports:
-      - "80:80"
+      - "8090:80"
       - "8081:8081"
       - "8082:8082"
     volumes:
@@ -24,7 +24,7 @@ services:
     environment:
       - TZ=Asia/Ho_Chi_Minh
     ports:
-      - "1880:1880"
+      - "1881:1880"
     volumes:
       - nodered_data:/data
       - ./nodered/flows.json:/data/flows.json
@@ -59,7 +59,7 @@ services:
       PMA_ARBITRARY: 0
       UPLOAD_LIMIT: 64M
     ports:
-      - "8080:80"
+      - "8088:80"
     depends_on:
       - mariadb
     networks:

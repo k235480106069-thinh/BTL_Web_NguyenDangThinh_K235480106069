@@ -9,6 +9,7 @@
 | **Lớp** | K59KMT |
 | **Học phần** | Lập trình Web |
 | **Tên dự án** | `BTL_Web_NguyenDangThinh_K235480106069` |
+| **Kho lưu trữ GitHub** | `https://github.com/k235480106069-thinh/BTL_Web_NguyenDangThinh_K235480106069` |
 | **Website 1 (Subdomain 1)** | `https://site1.thinhk59.dpdns.org` |
 | **Website 2 (Subdomain 2)** | `https://site2.thinhk59.dpdns.org` |
 | **API Endpoint** | `https://site2.thinhk59.dpdns.org/api/quylop` |
@@ -107,7 +108,7 @@ Hệ thống gồm **05 dịch vụ** chạy đồng thời trong cùng mạng n
 1. **`nginx`**: Web Server & Reverse Proxy phục vụ 02 website và định tuyến `/api/`.
 2. **`nodered`**: Môi trường lập trình hướng luồng xây dựng Backend RESTful API (cổng `1880`).
 3. **`mariadb`**: Hệ quản trị cơ sở dữ liệu MariaDB 11.4, tự động nạp bảng dữ liệu mẫu từ `mariadb/init.sql`.
-4. **`phpmyadmin`**: Giao diện web quản trị MariaDB (cổng `8080`).
+4. **`phpmyadmin`**: Giao diện web quản trị MariaDB (cổng `8088`).
 5. **`cloudflared`**: Tạo Cloudflare Tunnel kết nối an toàn dịch vụ nội bộ ra tên miền thực tế trên Internet.
 
 ### Tệp cấu hình `docker-compose.yml` tiêu biểu
@@ -119,7 +120,7 @@ services:
     container_name: btl_thinh_nginx
     restart: unless-stopped
     ports:
-      - "80:80"
+      - "8090:80"
       - "8081:8081"
       - "8082:8082"
     volumes:
@@ -139,7 +140,7 @@ services:
     environment:
       - TZ=Asia/Ho_Chi_Minh
     ports:
-      - "1880:1880"
+      - "1881:1880"
     volumes:
       - nodered_data:/data
       - ./nodered/flows.json:/data/flows.json
@@ -171,7 +172,7 @@ services:
       PMA_HOST: mariadb
       PMA_PORT: 3306
     ports:
-      - "8080:80"
+      - "8088:80"
     depends_on:
       - mariadb
     networks:
