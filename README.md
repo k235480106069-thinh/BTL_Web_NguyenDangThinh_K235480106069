@@ -7,7 +7,7 @@
 | **Họ và tên** | Nguyễn Đăng Thịnh |
 | **Mã sinh viên** | K235480106069 |
 | **Lớp** | K59KMT |
-| **Học phần** | Lập trình Web |
+| **Học phần** | Phát triển ứng dụng trên nền web |
 | **Tên dự án** | `BTL_Web_NguyenDangThinh_K235480106069` |
 | **Kho lưu trữ GitHub** | `https://github.com/k235480106069-thinh/BTL_Web_NguyenDangThinh_K235480106069` |
 | **Website 1 (Subdomain 1)** | `https://site1.thinhk59.dpdns.org` |
